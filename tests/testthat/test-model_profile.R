@@ -322,3 +322,15 @@ test_that("model_profile with type = 'accumulated' and output_type = 'chf' works
     expect_output(print(mp_cph_num))
     expect_error(plot(mp_rsf_num, output_type = 'chf', variables = "nonexistent", grid_points = 6))
 })
+
+test_that("model_profile works for single-column explainer data", {
+    veteran <- survival::veteran[c(1:3, 16:18, 46:48, 56:58, 71:73, 91:93, 111:113, 126:128), ]
+    cph <- survival::coxph(survival::Surv(time, status) ~ age, data = veteran, model = TRUE, x = TRUE)
+    cph_exp <- explain(cph, data = veteran["age"], y = survival::Surv(veteran$time, veteran$status), verbose = FALSE)
+
+    mp <- model_profile(cph_exp, variables = "age", grid_points = 6, N = 10)
+    expect_s3_class(mp, "model_profile_survival")
+    expect_equal(ncol(mp$result), 7)
+    expect_true(nrow(mp$result) > 0)
+    expect_equal(unique(mp$result$`_vname_`), "age")
+})

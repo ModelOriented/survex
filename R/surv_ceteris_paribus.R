@@ -202,7 +202,7 @@ calculate_variable_survival_profile.default <- function(data, variable_splits, m
             yhat <- yhat - mean_pred
         }
 
-        new_data <- data.frame(new_data[rep(seq_len(nrow(new_data)), each = length(times)), ],
+        new_data <- data.frame(new_data[rep(seq_len(nrow(new_data)), each = length(times)), , drop = FALSE],
             `_times_` = rep(times, times = nrow(new_data)),
             `_yhat_` = yhat,
             `_vname_` = variable,
