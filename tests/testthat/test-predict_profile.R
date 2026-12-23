@@ -156,3 +156,14 @@ test_that("error is thrown for incorrect type", {
 
     expect_error(predict_profile(cph_exp, veteran[2, -c(3, 4)], output_type = "survival", type = "nonexisting type"))
 })
+
+test_that("predict_profile preserves column name for single-column explainer data", {
+    veteran <- survival::veteran[c(1:3, 16:18, 46:48, 56:58, 71:73, 91:93, 111:113, 126:128), ]
+    cph <- survival::coxph(survival::Surv(time, status) ~ age, data = veteran, model = TRUE, x = TRUE)
+    cph_exp <- explain(cph, data = veteran["age"], y = survival::Surv(veteran$time, veteran$status), verbose = FALSE)
+
+    pp <- predict_profile(cph_exp, veteran[1, "age", drop = FALSE])
+    expect_s3_class(pp, c("predict_profile_survival", "surv_ceteris_paribus"))
+    expect_true("age" %in% colnames(pp$result))
+    expect_equal(unique(pp$result$`_vname_`), "age")
+})
